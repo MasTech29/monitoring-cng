@@ -33,7 +33,6 @@ canvas{width:100%;border-radius:12px;background:#fff;display:block}
 .btn-hapus{background:#ef4444;color:#fff;padding:6px 8px;border-radius:6px;font-size:10px;font-weight:bold;margin-left:3px}
 .btn-cancel{background:#64748b;color:#fff;width:100%;margin-top:6px;display:none}
 .mode-edit{border-color:#fbbf24 !important; box-shadow:0 0 10px rgba(251,191,36,.3)}
-/* ===== SIDEBAR BARU - TIDAK MENGUBAH CSS LAMA ===== */
 .layout{display:flex;gap:14px;align-items:flex-start}
 .sidebar{position:sticky;top:14px;width:230px;min-width:230px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;box-sizing:border-box}
 .sidebar .logo{color:#22c55e;font-weight:bold;font-size:16px;line-height:1.2;margin-bottom:14px}
@@ -48,7 +47,6 @@ canvas{width:100%;border-radius:12px;background:#fff;display:block}
   .btn-toggle{display:block;background:#22c55e;color:#000;width:100%;margin-bottom:10px}
   .sidebar.hidden{display:none}
 }
-/* ===== TAMBAHAN BARU - MODE SIANG / MALAM ===== */
 body.light{background:#eef2f7;color:#111827}
 body.light h1{color:#15803d}
 body.light .card{background:#ffffff;border:1px solid #d1d5db;box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -66,7 +64,6 @@ body.light canvas{background:#ffffff}
 body.light .btn-toggle{background:#22c55e;color:#000}
 #btnTheme{background:#f59e0b;color:#000}
 body.light #btnTheme{background:#0f172a;color:#fff}
-/* ===== TAMBAHAN BARU - FIX RIWAYAT BULANAN MODE SIANG, ANGKA JADI ORANGE ===== */
 body.light #page-riwayat .card{background:#ffffff !important;border:2px solid #22c55e !important}
 body.light #page-riwayat .card b{color:#15803d !important}
 body.light #filterBulan{background:#ffffff !important;color:#111827 !important;border-color:#22c55e !important}
@@ -82,7 +79,6 @@ body.light #tabelRekapBulanan td{background:#ffffff !important;color:#111827 !im
 body.light #tabelRekapBulanan td b{color:#ff6a00 !important}
 body.light #tabelRekapBulanan tr:last-child td{background:#fef3c7 !important;color:#111827 !important;font-weight:800 !important}
 body.light #labelChartBulanan{color:#111827 !important}
-/* ===== TAMBAHAN BARU - FIX RINGKASAN PEMAKAIAN MODE SIANG ===== */
 body.light #page-dashboard .card:last-child{background:#ffffff !important;border:2px solid #ff6a00 !important;box-shadow:0 4px 12px rgba(0,0,0,.08) !important}
 body.light #page-dashboard .card:last-child b{color:#0f172a !important}
 body.light #ringTotalSM{color:#111827 !important;font-weight:700 !important}
@@ -93,19 +89,13 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 <body>
 <button class="btn-toggle" onclick="document.querySelector('.sidebar').classList.toggle('hidden')">☰ MENU</button>
 <div class="layout">
-<!-- ===== SIDEBAR : CUMA MENU DASHBOARD + RIWAYAT ===== -->
 <aside class="sidebar">
 <div class="logo">⛽ MONITORING CNG<br><small>Kp Bulu - GACOAN - MasTech V.02</small></div>
 <button class="menu-btn active" onclick="showPage('dashboard', this)">📊 Dashboard</button>
 <button class="menu-btn" onclick="showPage('riwayat', this)">📅 Riwayat Bulanan</button>
-<!-- TAMBAHAN BARU - TOMBOL MODE SIANG / MALAM -->
 <button class="menu-btn" id="btnTheme" onclick="toggleTheme()">☀️ Mode Siang</button>
 </aside>
-
-<!-- ===== KONTEN KANAN ===== -->
 <main class="main-content">
-
-<!-- ===== HALAMAN 1 : DASHBOARD (CODE LAMA LU, TIDAK DIUBAH) ===== -->
 <div id="page-dashboard">
 <h1>⛽ CNG Kp.Bulu <span id="badge" class="badge-cloud">● CONNECTING </span></h1>
 <div class="row">
@@ -132,8 +122,6 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 </div>
 <div class="card" style="background:#0f172a;border:1px solid #334155"><b style="font-size:12px">RINGKASAN PEMAKAIAN</b><div class="stat" id="ringTotalSM">Total Pemakaian : 0 SM³</div><div class="stat" id="ringTotalM">Total Volume M³ : 0 M³</div><div class="stat" id="ringTotalRp" style="color:#22c55e;font-weight:bold;font-size:13px">Total Biaya : Rp 0</div></div>
 </div>
-
-<!-- ===== HALAMAN 2 : RIWAYAT BULANAN (CODE LAMA LU DIPINDAH KESINI, TIDAK DIUBAH ISINYA) ===== -->
 <div id="page-riwayat" style="display:none">
 <h1>⛽ RIWAYAT BULANAN</h1>
 <div class="card" style="border:2px solid #22c55e;background:#0f172a">
@@ -149,11 +137,9 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 <div style="overflow:auto;margin-top:12px"><table id="tabelBulanan" style="min-width:600px"></table></div>
 </div>
 </div>
-
 <div class="footer">© 2026 CNG Monitor Kp.Bulu By.MasTech V.02 </div>
 </main>
 </div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -169,10 +155,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const dbRef = ref(db, 'cng-bulu/bastData');
-// ====== TAMBAHAN BARU 1 - ARSIP YANG TIDAK IKUT KEHAPUS ======
 const historyRef = ref(db, 'cng-bulu/arsipBulanan');
 var dataHistory = JSON.parse(localStorage.getItem('cngHistoryBulanan')||'[]');
-// ====== END TAMBAHAN ======
 var data=[];var fotoBase64="";var editIndex = null;
 function getRealtimeDate(){var n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,'0')+"-"+String(n.getDate()).padStart(2,'0');}
 function getRealtimeMonth(){var n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,'0');}
@@ -182,8 +166,6 @@ window.calcLive=function(){var awal=parseFloat(document.getElementById("awal").v
 document.getElementById("tgl").value=getRealtimeDate();
 var lastNama=localStorage.getItem("cngLastNama")||"";if(lastNama)document.getElementById("nama").value=lastNama;
 document.getElementById("foto").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){fotoBase64=ev.target.result;document.getElementById("preview").src=fotoBase64;document.getElementById("preview").style.display="block";};r.readAsDataURL(f);});
-
-// ====== TAMBAHAN BARU 2 - LOAD CLOUD DENGAN ARSIP ======
 function loadCloudFirebase(){
   onValue(dbRef, (snapshot)=>{
     const val = snapshot.val();
@@ -203,10 +185,9 @@ function loadCloudFirebase(){
     }
   });
 }
-// ====== END TAMBAHAN ======
 async function saveCloud(){ try{ await set(dbRef, data); }catch(e){} }
-function drawLine(){var c=document.getElementById("chart");var ctx=c.getContext("2d");var dpr=window.devicePixelRatio||2;var W=c.width=c.offsetWidth*dpr;var H=c.height=300*dpr;ctx.clearRect(0,0,W,H);var month=getRealtimeMonth();var map={};var maxDay=0;for(var i=0;i<data.length;i++){if(data[i].tgl.slice(0,7)===month){map[data[i].tgl]=(map[data[i].tgl]||0)+(data[i].sm3||0);var day=parseInt(data[i].tgl.slice(8,10));if(day>maxDay)maxDay=day;}}if(maxDay==0)maxDay=new Date().getDate();var labels=[],vals=[];for(var d=1;d<=maxDay;d++){var ds=month+"-"+String(d).padStart(2,'0');labels.push(ds);vals.push(map[ds]||0);}if(labels.length==0){ctx.fillStyle="#475569";ctx.font=(24*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText("Belum ada data",W/2,H/2);return;}var max=Math.max.apply(null,vals)*1.4;if(max<100)max=100;var txt="#111827";var leftPad=90*dpr,rightPad=30*dpr,topPad=50*dpr,bottomPad=55*dpr;var chartW=W-leftPad-rightPad,chartH=H-topPad-bottomPad;ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.fillStyle=txt;ctx.font=(18*dpr)+"px sans-serif";ctx.textAlign="right";for(var i=0;i<=4;i++){var y=topPad+i*chartH/4;ctx.beginPath();ctx.moveTo(leftPad,y);ctx.lineTo(W-rightPad,y);ctx.stroke();ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-12*dpr,y+6*dpr);}ctx.strokeStyle="#22c55e";ctx.lineWidth=4*dpr;ctx.beginPath();ctx.lineJoin="round";ctx.lineCap="round";for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.lineTo(leftPad+chartW,topPad+chartH);ctx.lineTo(leftPad,topPad+chartH);ctx.closePath();ctx.fillStyle="rgba(34,197,94,0.18)";ctx.fill();for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(vals[i]>0){ctx.fillStyle=txt;ctx.font="bold "+(16*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(vals[i].toFixed(0)+" SM³",x,y-24*dpr);}ctx.fillStyle=txt;ctx.font=(14*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(labels[i].slice(8,10),x,topPad+chartH+24*dpr);}}
-
+// ===== GRAFIK 1 - SUDAH MIRING 45° PILIHAN 3 =====
+function drawLine(){var c=document.getElementById("chart");var ctx=c.getContext("2d");var dpr=window.devicePixelRatio||2;var W=c.width=c.offsetWidth*dpr;var H=c.height=300*dpr;ctx.clearRect(0,0,W,H);var month=getRealtimeMonth();var map={};var maxDay=0;for(var i=0;i<data.length;i++){if(data[i].tgl.slice(0,7)===month){map[data[i].tgl]=(map[data[i].tgl]||0)+(data[i].sm3||0);var day=parseInt(data[i].tgl.slice(8,10));if(day>maxDay)maxDay=day;}}if(maxDay==0)maxDay=new Date().getDate();var labels=[],vals=[];for(var d=1;d<=maxDay;d++){var ds=month+"-"+String(d).padStart(2,'0');labels.push(ds);vals.push(map[ds]||0);}if(labels.length==0){ctx.fillStyle="#475569";ctx.font=(24*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText("Belum ada data",W/2,H/2);return;}var max=Math.max.apply(null,vals)*1.4;if(max<100)max=100;var txt="#111827";var leftPad=90*dpr,rightPad=30*dpr,topPad=70*dpr,bottomPad=55*dpr;var chartW=W-leftPad-rightPad,chartH=H-topPad-bottomPad;ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.fillStyle=txt;ctx.font=(18*dpr)+"px sans-serif";ctx.textAlign="right";for(var i=0;i<=4;i++){var y=topPad+i*chartH/4;ctx.beginPath();ctx.moveTo(leftPad,y);ctx.lineTo(W-rightPad,y);ctx.stroke();ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-12*dpr,y+6*dpr);}ctx.strokeStyle="#22c55e";ctx.lineWidth=4*dpr;ctx.beginPath();ctx.lineJoin="round";ctx.lineCap="round";for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.lineTo(leftPad+chartW,topPad+chartH);ctx.lineTo(leftPad,topPad+chartH);ctx.closePath();ctx.fillStyle="rgba(34,197,94,0.18)";ctx.fill();for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(vals[i]>0){ctx.save();ctx.translate(x,y-12*dpr);ctx.rotate(-Math.PI/4);ctx.fillStyle=txt;ctx.font="bold "+(15*dpr)+"px sans-serif";ctx.textAlign="left";ctx.fillText(vals[i].toFixed(0)+" SM³",0,0);ctx.restore();}ctx.fillStyle=txt;ctx.font=(14*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(labels[i].slice(8,10),x,topPad+chartH+24*dpr);}}
 function render(){
   var totalM=0,totalSM=0,totalCost=0,todaySM=0,todayM=0;
   var realToday=getRealtimeDate();var realMonth=getRealtimeMonth();
@@ -233,7 +214,6 @@ function render(){
   drawLine();
   if(typeof renderBulanan === 'function') renderBulanan();
 }
-
 window.addData=async function(){
   var nama=document.getElementById("nama").value.trim();
   var tgl=document.getElementById("tgl").value.trim();
@@ -264,8 +244,6 @@ window.exportPDF = async function(){
     var y=doc.lastAutoTable.finalY+8; var totalSM=data.reduce((a,b)=>a+b.sm3,0); var totalRp=data.reduce((a,b)=>a+b.totalRp,0); doc.setFont(undefined,'bold'); doc.text("RINGKASAN: "+totalSM.toFixed(2)+" SM³ | Rp "+Math.round(totalRp).toLocaleString(),14,y); doc.save("BAST_CNG_KpBulu_"+getRealtimeDate()+"_DENGAN_FOTO.pdf");
   }catch(err){ alert("PDF Error: "+err.message); }
 }
-
-// ====== TAMBAHAN BARU 3 - HAPUS SEMUA TAPI ARSIP TETAP AMAN ======
 window.askDeleteAll=async function(){
   if(data.length===0){ alert("Sudah kosong bro"); return; }
   if(!confirm("Hapus "+data.length+" data di SEMUA LAPTOP? \n\nData akan OTOMATIS DIARSIPKAN dulu jadi riwayat bulan lalu TIDAK HILANG!")){
@@ -288,11 +266,9 @@ window.askDeleteAll=async function(){
   await saveCloud();
   alert("✅ Data aktif terhapus, tapi RIWAYAT BULANAN AMAN di arsip! Total arsip: "+dataHistory.length+" data");
 }
-
 window.editData = function(i){ editIndex = i; let d = data[i]; document.getElementById("nama").value = d.nama; document.getElementById("tgl").value = d.tgl; document.getElementById("awal").value = d.awal; document.getElementById("akhir").value = d.akhir; document.getElementById("harga").value = d.harga; document.getElementById("cFactor").value = d.factor; document.getElementById("seriMeter").value = d.seri || "LANDIS+GYR 750HP HP37449"; if(d.foto){ document.getElementById("preview").src = d.foto; document.getElementById("preview").style.display = "block"; fotoBase64 = d.foto; } calcLive(); let btn = document.getElementById("btnSimpanUtama"); btn.innerText = "✏️ UPDATE DATA "+d.nama+" 🚀"; btn.style.background = "#fbbf24"; document.getElementById("btnBatalEdit").style.display = "block"; document.getElementById("labelEdit").style.display = "block"; document.getElementById("labelEdit").innerText = "MODE EDIT: "+d.nama+" - "+d.sm3.toFixed(2)+" SM³ (Baris "+(i+1)+")"; document.getElementById("cardForm").classList.add("mode-edit"); window.scrollTo({top:0, behavior:'smooth'});}
 window.hapusPerData = async function(i){ let d = data[i]; if(confirm("Yakin hapus data "+d.nama+" "+d.sm3.toFixed(2)+" SM³ tanggal "+d.tgl+" ?")){ data.splice(i,1); render(); await saveCloud(); } }
 window.batalEdit = function(){ editIndex = null; fotoBase64 = ""; document.getElementById("btnSimpanUtama").innerText = "+ SIMPAN DATA 🚀"; document.getElementById("btnSimpanUtama").style.background = "#22c55e"; document.getElementById("btnBatalEdit").style.display = "none"; document.getElementById("labelEdit").style.display = "none"; document.getElementById("cardForm").classList.remove("mode-edit"); document.getElementById("nama").value = localStorage.getItem("cngLastNama")||""; document.getElementById("awal").value = ""; document.getElementById("akhir").value = ""; document.getElementById("foto").value = ""; document.getElementById("preview").style.display = "none"; document.getElementById("liveConvert").style.display = "none"; }
-
 window.renderBulanan = function(){
   const sel = document.getElementById('filterBulan');
   let hist = JSON.parse(localStorage.getItem('cngHistoryBulanan')||'[]');
@@ -330,7 +306,6 @@ window.renderBulanan = function(){
   document.getElementById('tabelBulanan').innerHTML=htmlD;
   renderChartBulanan(dataFilter, bulanFinal);
 }
-
 window.exportExcelBulanan = function(){
   let hist = JSON.parse(localStorage.getItem('cngHistoryBulanan')||'[]'); if(dataHistory.length) hist=dataHistory;
   let mapU={}; [...hist,...data].forEach(d=>{ let k=d.tgl+"_"+d.awal+"_"+d.akhir; mapU[k]=d; });
@@ -343,7 +318,7 @@ window.exportExcelBulanan = function(){
   ws_data.push([]); ws_data.push(["TOTAL", "", "", "", totalSM.toFixed(2)+" SM³", "Rp "+Math.round(totalRp).toLocaleString()]);
   var ws=XLSX.utils.aoa_to_sheet(ws_data); var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Bulanan"); XLSX.writeFile(wb,"CNG_BULANAN_ARSIP_"+bulan+".xlsx");
 }
-
+// ===== GRAFIK 2 - SUDAH MIRING 45° PILIHAN 3 =====
 window.renderChartBulanan = function(dataFilter, bulanLabel){
   const c=document.getElementById('chartBulanan'); if(!c) return;
   const ctx=c.getContext('2d'); const dpr=window.devicePixelRatio||2;
@@ -356,7 +331,7 @@ window.renderChartBulanan = function(dataFilter, bulanLabel){
   let map={}; dataFilter.forEach(d=>{ map[d.tgl]=(map[d.tgl]||0)+d.sm3; });
   let labels=Object.keys(map).sort(); let vals=labels.map(k=>map[k]);
   let max=Math.max(...vals)*1.4; if(max<50) max=50;
-  let leftPad=65*dpr,rightPad=15*dpr,topPad=30*dpr,bottomPad=40*dpr;
+  let leftPad=65*dpr,rightPad=15*dpr,topPad=45*dpr,bottomPad=40*dpr;
   let chartW=W-leftPad-rightPad, chartH=H-topPad-bottomPad;
   ctx.strokeStyle="#334155"; ctx.fillStyle="#64748b"; ctx.font=(11*dpr)+"px sans-serif"; ctx.textAlign="right";
   for(let i=0;i<=4;i++){ let y=topPad+i*chartH/4; ctx.beginPath(); ctx.moveTo(leftPad,y); ctx.lineTo(W-rightPad,y); ctx.stroke(); ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-8*dpr,y+4*dpr); }
@@ -365,14 +340,12 @@ window.renderChartBulanan = function(dataFilter, bulanLabel){
     let x=leftPad+idx*chartW/labels.length+(chartW/labels.length-barW)/2;
     let h=(vals[idx]/max)*chartH; let y=topPad+chartH-h;
     ctx.fillStyle="#22c55e"; ctx.fillRect(x,y,barW,h);
-    ctx.fillStyle="#111827"; ctx.font="bold "+(10*dpr)+"px sans-serif"; ctx.textAlign="center";
-    if(vals[idx]>0) ctx.fillText(vals[idx].toFixed(0),x+barW/2,y-8*dpr);
-    ctx.fillStyle="#94a3b8"; ctx.font=(9*dpr)+"px sans-serif";
+    if(vals[idx]>0){ ctx.save(); ctx.translate(x+barW/2,y-6*dpr); ctx.rotate(-Math.PI/4); ctx.fillStyle="#111827"; ctx.font="bold "+(11*dpr)+"px sans-serif"; ctx.textAlign="left"; ctx.fillText(vals[idx].toFixed(0)+" SM³",0,0); ctx.restore(); }
+    ctx.fillStyle="#94a3b8"; ctx.font=(9*dpr)+"px sans-serif"; ctx.textAlign="center";
     ctx.fillText(lb.slice(8,10),x+barW/2,topPad+chartH+18*dpr);
   });
   document.getElementById('labelChartBulanan').innerText=`Grafik Harian ${bulanLabel} - Total ${vals.reduce((a,b)=>a+b,0).toFixed(1)} SM³ (Arsip Aman)`;
 }
-
 window.exportPdfBulanan = function(){
   try{
     let hist = JSON.parse(localStorage.getItem('cngHistoryBulanan')||'[]'); if(dataHistory.length) hist=dataHistory;
@@ -393,15 +366,12 @@ window.exportPdfBulanan = function(){
     doc.save(`CNG_BULANAN_ARSIP_AMAN_${bulan}.pdf`);
   }catch(err){ alert("PDF Error: "+err.message); }
 }
-
-// ===== SIDEBAR - PINDAH HALAMAN (TAMBAHAN BARU, TIDAK MENGUBAH FUNGSI LAIN) =====
 window.showPage = function(page, btn){
   document.getElementById('page-dashboard').style.display = page === 'dashboard' ? 'block' : 'none';
   document.getElementById('page-riwayat').style.display = page === 'riwayat' ? 'block' : 'none';
   document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
   if(btn) btn.classList.add('active');
   window.scrollTo(0,0);
-  // Grafik riwayat harus di-redraw setelah ditampilkan, karena pas hidden lebarnya 0
   if(page === 'riwayat' && typeof window.renderBulanan === 'function'){
     setTimeout(()=> window.renderBulanan(), 50);
   }
@@ -412,8 +382,6 @@ window.showPage = function(page, btn){
     document.querySelector('.sidebar').classList.add('hidden');
   }
 }
-
-// ===== TAMBAHAN BARU - MODE SIANG / MALAM =====
 window.toggleTheme = function(){
   var isLight = document.body.classList.toggle('light');
   localStorage.setItem('cngTheme', isLight ? 'light' : 'dark');
@@ -428,7 +396,6 @@ window.toggleTheme = function(){
     if(b) b.innerText = '🌙 Mode Malam';
   }
 })();
-
 loadCloudFirebase();
 </script>
 </body>
