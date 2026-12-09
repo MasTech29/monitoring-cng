@@ -90,7 +90,7 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 <button class="btn-toggle" onclick="document.querySelector('.sidebar').classList.toggle('hidden')">☰ MENU</button>
 <div class="layout">
 <aside class="sidebar">
-<div class="logo">⛽ MONITORING CNG<br><small>Kp Bulu - GACOAN - MasTech V.05</small></div>
+<div class="logo">⛽ MONITORING CNG<br><small>Kp Bulu - GACOAN - MasTech V.07</small></div>
 <button class="menu-btn active" onclick="showPage('dashboard', this)">📊 Dashboard</button>
 <button class="menu-btn" onclick="showPage('riwayat', this)">📅 Riwayat Bulanan</button>
 <button class="menu-btn" id="btnTheme" onclick="toggleTheme()">☀️ Mode Siang</button>
@@ -139,7 +139,7 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 <div style="overflow:auto;margin-top:12px"><table id="tabelBulanan" style="min-width:600px"></table></div>
 </div>
 </div>
-<div class="footer">© 2026 CNG Monitor Kp.Bulu By.MasTech V.05 </div>
+<div class="footer">© 2026 CNG Monitor Kp.Bulu By.MasTech V.07 </div>
 </main>
 </div>
 <script type="module">
@@ -170,12 +170,14 @@ var lastNama=localStorage.getItem("cngLastNama")||"";if(lastNama)document.getEle
 document.getElementById("foto").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){fotoBase64=ev.target.result;document.getElementById("preview").src=fotoBase64;document.getElementById("preview").style.display="block";};r.readAsDataURL(f);});
 document.getElementById("galeriInput").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){fotoBase64=ev.target.result;document.getElementById("preview").src=fotoBase64;document.getElementById("preview").style.display="block";};r.readAsDataURL(f);});
 function loadCloudFirebase(){
-  onValue(dbRef, (snapshot)=>{
+  onValue(dbRef, async (snapshot)=>{
     const val = snapshot.val();
     if(Array.isArray(val)){ data = val; } else if(val){ data = Object.values(val); } else { data = []; }
     data = data.filter(Boolean);
     document.getElementById("badge").innerHTML="<span class='live-dot' style='background:#22c55e'></span> LIVE SYNC AKTIF • "+data.length+" data";
     document.getElementById("badge").style.background="#22c55e";
+    await autoArsipBulanLama();
+    autoIsiMeterAwal();
     render();
   });
   onValue(historyRef, (snap)=>{
@@ -189,17 +191,54 @@ function loadCloudFirebase(){
   });
 }
 async function saveCloud(){ try{ await set(dbRef, data); }catch(e){} }
+// ===== FIX BARU: DASHBOARD CUMA BULAN BERJALAN, NOMOR RESET 01, DESEMBER AMAN GA KEHAPUS =====
+var sudahArsipOtomatis = false;
+function getMeterAkhirTerakhir(){
+  var semua = [...dataHistory, ...data].filter(Boolean).sort((a,b)=> a.tgl.localeCompare(b.tgl));
+  if(!semua.length) return 0;
+  return semua[semua.length-1].akhir;
+}
+async function autoArsipBulanLama(){
+  if(sudahArsipOtomatis) return;
+  var bulanIni = getRealtimeMonth();
+  var dataLama = data.filter(d => d && d.tgl && d.tgl.slice(0,7) !== bulanIni);
+  if(!dataLama.length) return;
+  sudahArsipOtomatis = true;
+  try{ localStorage.setItem('cng_backup_sebelum_pindah', JSON.stringify(data)); }catch(e){}
+  var hist = [...dataHistory];
+  dataLama.forEach(d=>{
+    if(!hist.some(h=>h.tgl===d.tgl && h.awal===d.awal && h.akhir===d.akhir)) hist.push(d);
+  });
+  dataHistory = hist;
+  try{ localStorage.setItem('cngHistoryBulanan', JSON.stringify(hist)); }catch(e){}
+  try{ await set(historyRef, hist); }catch(e){}
+  // Dashboard tinggal sisain bulan ini doang. Data Desember GA DIHAPUS, cuma November yang pindah.
+  data = data.filter(d => d && d.tgl && d.tgl.slice(0,7) === bulanIni);
+  try{ await set(dbRef, data); }catch(e){}
+  console.log("Auto arsip:", dataLama.length, "data lama pindah. Dashboard tinggal", data.length, "data bulan ini.");
+}
+function autoIsiMeterAwal(){
+  if(editIndex !== null) return;
+  if(document.getElementById("awal").value) return;
+  var last = getMeterAkhirTerakhir();
+  if(last) document.getElementById("awal").value = last;
+}
 // ===== GRAFIK 1 - SUDAH MIRING 45° PILIHAN 3 =====
 function drawLine(){var c=document.getElementById("chart");var ctx=c.getContext("2d");var dpr=window.devicePixelRatio||2;var W=c.width=c.offsetWidth*dpr;var H=c.height=300*dpr;ctx.clearRect(0,0,W,H);var month=getRealtimeMonth();var map={};var maxDay=0;for(var i=0;i<data.length;i++){if(data[i].tgl.slice(0,7)===month){map[data[i].tgl]=(map[data[i].tgl]||0)+(data[i].sm3||0);var day=parseInt(data[i].tgl.slice(8,10));if(day>maxDay)maxDay=day;}}if(maxDay==0)maxDay=new Date().getDate();var labels=[],vals=[];for(var d=1;d<=maxDay;d++){var ds=month+"-"+String(d).padStart(2,'0');labels.push(ds);vals.push(map[ds]||0);}if(labels.length==0){ctx.fillStyle="#475569";ctx.font=(24*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText("Belum ada data",W/2,H/2);return;}var max=Math.max.apply(null,vals)*1.4;if(max<100)max=100;var txt="#111827";var leftPad=90*dpr,rightPad=30*dpr,topPad=70*dpr,bottomPad=55*dpr;var chartW=W-leftPad-rightPad,chartH=H-topPad-bottomPad;ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.fillStyle=txt;ctx.font=(18*dpr)+"px sans-serif";ctx.textAlign="right";for(var i=0;i<=4;i++){var y=topPad+i*chartH/4;ctx.beginPath();ctx.moveTo(leftPad,y);ctx.lineTo(W-rightPad,y);ctx.stroke();ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-12*dpr,y+6*dpr);}ctx.strokeStyle="#22c55e";ctx.lineWidth=4*dpr;ctx.beginPath();ctx.lineJoin="round";ctx.lineCap="round";for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.lineTo(leftPad+chartW,topPad+chartH);ctx.lineTo(leftPad,topPad+chartH);ctx.closePath();ctx.fillStyle="rgba(34,197,94,0.18)";ctx.fill();for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(vals[i]>0){ctx.save();ctx.translate(x,y-12*dpr);ctx.rotate(-Math.PI/4);ctx.fillStyle=txt;ctx.font="bold "+(15*dpr)+"px sans-serif";ctx.textAlign="left";ctx.fillText(vals[i].toFixed(0)+" SM³",0,0);ctx.restore();}ctx.fillStyle=txt;ctx.font=(14*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(labels[i].slice(8,10),x,topPad+chartH+24*dpr);}}
 function render(){
   var totalM=0,totalSM=0,totalCost=0,todaySM=0,todayM=0;
   var realToday=getRealtimeDate();var realMonth=getRealtimeMonth();
   var html="<tr><th>NO</th><th>TANGGAL</th><th>METER AWAL</th><th>METER AKHIR</th><th>VOLUME</th><th>CORRECTION</th><th>TOTAL SM³</th><th>HARGA</th><th>TOTAL HARGA</th><th>KETERANGAN</th><th>FOTO</th><th>AKSI</th></tr>";
-  for(var i=0;i<data.length;i++){
-    var d=data[i];
+  // FIX: Dashboard cuma bulan ini, nomor auto 01 lagi. Data Desember aman, ga kehapus.
+  var dataBulanIni = [];
+  for(var k=0;k<data.length;k++){ if(data[k] && data[k].tgl && data[k].tgl.slice(0,7)===realMonth){ dataBulanIni.push(data[k]); } }
+  dataBulanIni.sort((a,b)=>a.tgl.localeCompare(b.tgl));
+  for(var i=0;i<dataBulanIni.length;i++){
+    var d=dataBulanIni[i];
+    var idxAsli = data.indexOf(d);
     var f=d.foto?"<img src='"+d.foto+"' class='thumb'>":"-";
     var harga=d.harga||12000; var totRp=d.totalRp||d.sm3*harga;
-    html+="<tr><td>"+(i+1)+"</td><td>"+d.tgl+"</td><td>"+d.awal+"</td><td>"+d.akhir+"</td><td>"+d.pakai.toFixed(2)+"</td><td>"+(d.factor||1.8853).toFixed(4)+"</td><td style='color:#22c55e'><b>"+d.sm3.toFixed(2)+" SM³</b></td><td>Rp "+harga.toLocaleString()+"</td><td style='color:#fbbf24'><b>Rp "+Math.round(totRp).toLocaleString()+"</b></td><td>"+(d.nama||"-")+"</td><td>"+f+"</td><td><button class='btn-edit' onclick='editData("+i+")'>✏️ Edit</button><button class='btn-hapus' onclick='hapusPerData("+i+")'>🗑️</button></td></tr>";
+    html+="<tr><td>"+(i+1)+"</td><td>"+d.tgl+"</td><td>"+d.awal+"</td><td>"+d.akhir+"</td><td>"+d.pakai.toFixed(2)+"</td><td>"+(d.factor||1.8853).toFixed(4)+"</td><td style='color:#22c55e'><b>"+d.sm3.toFixed(2)+" SM³</b></td><td>Rp "+harga.toLocaleString()+"</td><td style='color:#fbbf24'><b>Rp "+Math.round(totRp).toLocaleString()+"</b></td><td>"+(d.nama||"-")+"</td><td>"+f+"</td><td><button class='btn-edit' onclick='editData("+idxAsli+")'>✏️ Edit</button><button class='btn-hapus' onclick='hapusPerData("+idxAsli+")'>🗑️</button></td></tr>";
     if(d.tgl.slice(0,7)===realMonth){totalM+=d.pakai;totalSM+=d.sm3;totalCost+=totRp;}
     if(d.tgl===realToday){todayM+=d.pakai;todaySM+=d.sm3;}
   }
@@ -208,8 +247,8 @@ function render(){
   document.getElementById("monthCost").innerText="Rp "+Math.round(totalCost).toLocaleString();
   document.getElementById("todayUse").innerText=todaySM.toFixed(2)+" SM³";
   document.getElementById("todayCost").innerText=todayM.toFixed(2)+" M³";
-  document.getElementById("totalData").innerText=data.length+" data";
-  document.getElementById("totalDataTop").innerText=data.length+" data";
+  document.getElementById("totalData").innerText=dataBulanIni.length+" data";
+  document.getElementById("totalDataTop").innerText=dataBulanIni.length+" data";
   document.getElementById("todayDetail").innerText=todayM.toFixed(2)+" M³ = "+todaySM.toFixed(2)+" SM³";
   document.getElementById("ringTotalSM").innerText="Total Pemakaian : "+totalSM.toFixed(2)+" SM³";
   document.getElementById("ringTotalM").innerText="Total Volume M³ : "+totalM.toFixed(2)+" M³";
@@ -271,7 +310,7 @@ window.askDeleteAll=async function(){
 }
 window.editData = function(i){ editIndex = i; let d = data[i]; document.getElementById("nama").value = d.nama; document.getElementById("tgl").value = d.tgl; document.getElementById("awal").value = d.awal; document.getElementById("akhir").value = d.akhir; document.getElementById("harga").value = d.harga; document.getElementById("cFactor").value = d.factor; document.getElementById("seriMeter").value = d.seri || "LANDIS+GYR 750HP HP37449"; if(d.foto){ document.getElementById("preview").src = d.foto; document.getElementById("preview").style.display = "block"; fotoBase64 = d.foto; } calcLive(); let btn = document.getElementById("btnSimpanUtama"); btn.innerText = "✏️ UPDATE DATA "+d.nama+" 🚀"; btn.style.background = "#fbbf24"; document.getElementById("btnBatalEdit").style.display = "block"; document.getElementById("labelEdit").style.display = "block"; document.getElementById("labelEdit").innerText = "MODE EDIT: "+d.nama+" - "+d.sm3.toFixed(2)+" SM³ (Baris "+(i+1)+")"; document.getElementById("cardForm").classList.add("mode-edit"); window.scrollTo({top:0, behavior:'smooth'});}
 window.hapusPerData = async function(i){ let d = data[i]; if(confirm("Yakin hapus data "+d.nama+" "+d.sm3.toFixed(2)+" SM³ tanggal "+d.tgl+" ?")){ data.splice(i,1); render(); await saveCloud(); } }
-window.batalEdit = function(){ editIndex = null; fotoBase64 = ""; document.getElementById("btnSimpanUtama").innerText = "+ SIMPAN DATA 🚀"; document.getElementById("btnSimpanUtama").style.background = "#22c55e"; document.getElementById("btnBatalEdit").style.display = "none"; document.getElementById("labelEdit").style.display = "none"; document.getElementById("cardForm").classList.remove("mode-edit"); document.getElementById("nama").value = localStorage.getItem("cngLastNama")||""; document.getElementById("awal").value = ""; document.getElementById("akhir").value = ""; document.getElementById("foto").value = ""; document.getElementById("galeriInput").value = ""; document.getElementById("preview").style.display = "none"; document.getElementById("liveConvert").style.display = "none"; }
+window.batalEdit = function(){ editIndex = null; fotoBase64 = ""; document.getElementById("btnSimpanUtama").innerText = "+ SIMPAN DATA 🚀"; document.getElementById("btnSimpanUtama").style.background = "#22c55e"; document.getElementById("btnBatalEdit").style.display = "none"; document.getElementById("labelEdit").style.display = "none"; document.getElementById("cardForm").classList.remove("mode-edit"); document.getElementById("nama").value = localStorage.getItem("cngLastNama")||""; document.getElementById("awal").value = ""; document.getElementById("akhir").value = ""; document.getElementById("foto").value = ""; document.getElementById("galeriInput").value = ""; document.getElementById("preview").style.display = "none"; document.getElementById("liveConvert").style.display = "none"; autoIsiMeterAwal(); }
 window.renderBulanan = function(){
   const sel = document.getElementById('filterBulan');
   let hist = JSON.parse(localStorage.getItem('cngHistoryBulanan')||'[]');
@@ -321,7 +360,6 @@ window.exportExcelBulanan = function(){
   ws_data.push([]); ws_data.push(["TOTAL", "", "", "", totalSM.toFixed(2)+" SM³", "Rp "+Math.round(totalRp).toLocaleString()]);
   var ws=XLSX.utils.aoa_to_sheet(ws_data); var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Bulanan"); XLSX.writeFile(wb,"CNG_BULANAN_ARSIP_"+bulan+".xlsx");
 }
-// ===== GRAFIK 2 - SUDAH MIRING 45° PILIHAN 3 =====
 window.renderChartBulanan = function(dataFilter, bulanLabel){
   const c=document.getElementById('chartBulanan'); if(!c) return;
   const ctx=c.getContext('2d'); const dpr=window.devicePixelRatio||2;
