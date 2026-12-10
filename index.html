@@ -76,9 +76,10 @@ body.light #ringBulanan{color:#111827 !important}
 body.light #ringBulanan b{color:#ff6a00 !important}
 body.light #tabelBulanan{background:#ffffff !important}
 body.light #tabelBulanan th{background:#b91c1c !important;color:#fbbf24 !important}
-body.light #tabelBulanan td{background:#ffffff !important;color:#ff6a00 !important;font-weight:700 !important;border-bottom:1px solid #e5e7eb !important}
+body.light #tabelBulanan td{background:#ffffff !important;color:#111827 !important;font-weight:700 !important;border-bottom:1px solid #e5e7eb !important}
 body.light #tabelBulanan tr:nth-child(even) td{background:#fff7ed !important}
 body.light #tabelBulanan tr.weekend td{background:#ffe4e4 !important;color:#dc2626 !important}
+body.light #tabelBulanan tr:not(.weekend) td{background:#ffffff !important;color:#111827 !important}
 body.light #tabelRekapBulanan{background:#ffffff !important}
 body.light #tabelRekapBulanan th{background:#b91c1c !important;color:#fbbf24 !important}
 body.light #tabelRekapBulanan td{background:#ffffff !important;color:#111827 !important;font-weight:600 !important;border-bottom:1px solid #e5e7eb !important}
@@ -96,7 +97,7 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 <button class="btn-toggle" onclick="document.querySelector('.sidebar').classList.toggle('hidden')">☰ MENU</button>
 <div class="layout">
 <aside class="sidebar">
-<div class="logo">⛽ MONITORING CNG<br><small>Kp Bulu - GACOAN - MasTech V.07</small></div>
+<div class="logo">⛽ MONITORING CNG<br><small>Kp Bulu - GACOAN - MasTech V.10</small></div>
 <button class="menu-btn active" onclick="showPage('dashboard', this)">📊 Dashboard</button>
 <button class="menu-btn" onclick="showPage('riwayat', this)">📅 Riwayat Bulanan</button>
 <button class="menu-btn" id="btnTheme" onclick="toggleTheme()">☀️ Mode Siang</button>
@@ -145,7 +146,7 @@ body.light #ringTotalRp{color:#16a34a !important;font-weight:800 !important;font
 <div style="overflow:auto;margin-top:12px"><table id="tabelBulanan" style="min-width:600px"></table></div>
 </div>
 </div>
-<div class="footer">© 2026 CNG Monitor Kp.Bulu By.MasTech V.07 </div>
+<div class="footer">© 2026 CNG Monitor Kp.Bulu By.MasTech V.10 </div>
 </main>
 </div>
 <script type="module">
@@ -228,7 +229,7 @@ function autoIsiMeterAwal(){
   var last = getMeterAkhirTerakhir();
   if(last) document.getElementById("awal").value = last;
 }
-function drawLine(){var c=document.getElementById("chart");var ctx=c.getContext("2d");var dpr=window.devicePixelRatio||2;var W=c.width=c.offsetWidth*dpr;var H=c.height=300*dpr;ctx.clearRect(0,0,W,H);var month=getRealtimeMonth();var map={};var maxDay=0;for(var i=0;i<data.length;i++){if(data[i].tgl.slice(0,7)===month){map[data[i].tgl]=(map[data[i].tgl]||0)+(data[i].sm3||0);var day=parseInt(data[i].tgl.slice(8,10));if(day>maxDay)maxDay=day;}}if(maxDay==0)maxDay=new Date().getDate();var labels=[],vals=[];for(var d=1;d<=maxDay;d++){var ds=month+"-"+String(d).padStart(2,'0');labels.push(ds);vals.push(map[ds]||0);}if(labels.length==0){ctx.fillStyle="#475569";ctx.font=(24*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText("Belum ada data",W/2,H/2);return;}var max=Math.max.apply(null,vals)*1.4;if(max<100)max=100;var txt="#111827";var leftPad=90*dpr,rightPad=30*dpr,topPad=70*dpr,bottomPad=55*dpr;var chartW=W-leftPad-rightPad,chartH=H-topPad-bottomPad;ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.fillStyle=txt;ctx.font=(18*dpr)+"px sans-serif";ctx.textAlign="right";for(var i=0;i<=4;i++){var y=topPad+i*chartH/4;ctx.beginPath();ctx.moveTo(leftPad,y);ctx.lineTo(W-rightPad,y);ctx.stroke();ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-12*dpr,y+6*dpr);}ctx.strokeStyle="#22c55e";ctx.lineWidth=4*dpr;ctx.beginPath();ctx.lineJoin="round";ctx.lineCap="round";for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.lineTo(leftPad+chartW,topPad+chartH);ctx.lineTo(leftPad,topPad+chartH);ctx.closePath();ctx.fillStyle="rgba(34,197,94,0.18)";ctx.fill();for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(vals[i]>0){ctx.save();ctx.translate(x,y-12*dpr);ctx.rotate(-Math.PI/4);ctx.fillStyle=txt;ctx.font="bold "+(15*dpr)+"px sans-serif";ctx.textAlign="left";ctx.fillText(vals[i].toFixed(0)+" SM³",0,0);ctx.restore();}ctx.fillStyle=txt;ctx.font=(14*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(labels[i].slice(8,10),x,topPad+chartH+24*dpr);}}
+function drawLine(){var c=document.getElementById("chart");var ctx=c.getContext("2d");var dpr=window.devicePixelRatio||2;var W=c.width=c.offsetWidth*dpr;var H=c.height=300*dpr;ctx.clearRect(0,0,W,H);var month=getRealtimeMonth();var map={};var maxDay=0;for(var i=0;i<data.length;i++){if(data[i].tgl.slice(0,7)===month){map[data[i].tgl]=(map[data[i].tgl]||0)+(data[i].sm3||0);var day=parseInt(data[i].tgl.slice(8,10));if(day>maxDay)maxDay=day;}}if(maxDay==0)maxDay=new Date().getDate();var labels=[],vals=[];for(var d=1;d<=maxDay;d++){var ds=month+"-"+String(d).padStart(2,'0');labels.push(ds);vals.push(map[ds]||0);}if(labels.length==0){ctx.fillStyle="#475569";ctx.font=(24*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText("Belum ada data",W/2,H/2);return;}var max=Math.max.apply(null,vals)*1.4;if(max<100)max=100;var txt="#111827";var leftPad=90*dpr,rightPad=30*dpr,topPad=70*dpr,bottomPad=55*dpr;var chartW=W-leftPad-rightPad,chartH=H-topPad-bottomPad;ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.fillStyle=txt;ctx.font=(18*dpr)+"px sans-serif";ctx.textAlign="right";for(var i=0;i<=4;i++){var y=topPad+i*chartH/4;ctx.beginPath();ctx.moveTo(leftPad,y);ctx.lineTo(W-rightPad,y);ctx.stroke();ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-12*dpr,y+6*dpr);}ctx.strokeStyle="#22c55e";ctx.lineWidth=4*dpr;ctx.beginPath();ctx.lineJoin="round";ctx.lineCap="round";for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.lineTo(leftPad+chartW,topPad+chartH);ctx.lineTo(leftPad,topPad+chartH);ctx.closePath();ctx.fillStyle="rgba(34,197,94,0.18)";ctx.fill();for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(vals[i]>0){ctx.save();ctx.translate(x,y-12*dpr);ctx.rotate(-Math.PI/4);ctx.fillStyle=txt;ctx.font="bold "+(15*dpr)+"px sans-serif";ctx.textAlign="left";ctx.fillText(vals[i].toFixed(0)+" SM³",0,0);ctx.restore();}ctx.fillStyle=isWeekendTanggal(labels[i]) ? "#dc2626" : txt;ctx.font=(14*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(labels[i].slice(8,10),x,topPad+chartH+24*dpr);}}
 function render(){
   var totalM=0,totalSM=0,totalCost=0,todaySM=0,todayM=0;
   var realToday=getRealtimeDate();var realMonth=getRealtimeMonth();
@@ -386,7 +387,7 @@ window.renderChartBulanan = function(dataFilter, bulanLabel){
     let h=(vals[idx]/max)*chartH; let y=topPad+chartH-h;
     ctx.fillStyle="#22c55e"; ctx.fillRect(x,y,barW,h);
     if(vals[idx]>0){ ctx.save(); ctx.translate(x+barW/2,y-6*dpr); ctx.rotate(-Math.PI/4); ctx.fillStyle="#111827"; ctx.font="bold "+(11*dpr)+"px sans-serif"; ctx.textAlign="left"; ctx.fillText(vals[idx].toFixed(0)+" SM³",0,0); ctx.restore(); }
-    ctx.fillStyle="#94a3b8"; ctx.font=(9*dpr)+"px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle=isWeekendTanggal(lb) ? "#dc2626" : "#111827"; ctx.font="700 "+(10*dpr)+"px sans-serif"; ctx.textAlign="center";
     ctx.fillText(lb.slice(8,10),x+barW/2,topPad+chartH+18*dpr);
   });
   document.getElementById('labelChartBulanan').innerText=`Grafik Harian ${bulanLabel} - Total ${vals.reduce((a,b)=>a+b,0).toFixed(1)} SM³ (Arsip Aman)`;
