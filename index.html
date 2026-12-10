@@ -21,6 +21,9 @@ button{padding:11px;border:none;border-radius:10px;font-weight:bold;cursor:point
 table{width:100%;font-size:10px;border-collapse:collapse;margin-top:10px;min-width:1150px}
 th,td{border-bottom:1px solid #334155;padding:7px 4px;text-align:left;white-space:nowrap}
 th{color:#fbbf24;background:#b91c1c;font-size:9px}
+tr.weekend{background:#ffe4e4 !important}
+tr.weekend td{color:#dc2626 !important;font-weight:700}
+tr.weekend td:first-child{color:#b91c1c !important}
 .stat{font-size:11px;color:#94a3b8}.big{font-size:16px;font-weight:bold}.big-harga{font-size:12px;font-weight:bold;color:#fbbf24}
 canvas{width:100%;border-radius:12px;background:#fff;display:block}
 .badge-cloud{font-size:9px;background:#22c55e;color:#000;padding:3px 8px;border-radius:12px;font-weight:bold}
@@ -58,6 +61,8 @@ body.light input, body.light select{background:#ffffff;color:#111827;border-colo
 body.light input::placeholder{color:#9ca3af}
 body.light th, body.light td{border-bottom:1px solid #e5e7eb}
 body.light th{background:#b91c1c;color:#fbbf24}
+body.light tr.weekend{background:#ffe4e4 !important}
+body.light tr.weekend td{color:#dc2626 !important;font-weight:700}
 body.light .stat{color:#6b7280}
 body.light .footer{border-top:1px solid #d1d5db;color:#6b7280}
 body.light canvas{background:#ffffff}
@@ -73,6 +78,7 @@ body.light #tabelBulanan{background:#ffffff !important}
 body.light #tabelBulanan th{background:#b91c1c !important;color:#fbbf24 !important}
 body.light #tabelBulanan td{background:#ffffff !important;color:#ff6a00 !important;font-weight:700 !important;border-bottom:1px solid #e5e7eb !important}
 body.light #tabelBulanan tr:nth-child(even) td{background:#fff7ed !important}
+body.light #tabelBulanan tr.weekend td{background:#ffe4e4 !important;color:#dc2626 !important}
 body.light #tabelRekapBulanan{background:#ffffff !important}
 body.light #tabelRekapBulanan th{background:#b91c1c !important;color:#fbbf24 !important}
 body.light #tabelRekapBulanan td{background:#ffffff !important;color:#111827 !important;font-weight:600 !important;border-bottom:1px solid #e5e7eb !important}
@@ -164,6 +170,8 @@ function getRealtimeDate(){var n=new Date();return n.getFullYear()+"-"+String(n.
 function getRealtimeMonth(){var n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,'0');}
 function getRealtimeTime(){var n=new Date();return n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+" WIB";}
 function getFactor(){return parseFloat(document.getElementById("cFactor").value)||1.885348402;}
+// Helper weekend: Sabtu=6, Minggu=0 -> merah, samain warnanya
+function isWeekendTanggal(tgl){ try{ var h=new Date(tgl+"T00:00:00").getDay(); return (h===0||h===6); }catch(e){ return false; } }
 window.calcLive=function(){var awal=parseFloat(document.getElementById("awal").value);var akhir=parseFloat(document.getElementById("akhir").value);var harga=parseFloat(document.getElementById("harga").value)||0;if(isNaN(awal)||isNaN(akhir)||akhir<=awal){document.getElementById("liveConvert").style.display="none";return;}var vol=+(akhir-awal).toFixed(2);var factor=getFactor();var sm3=+(vol*factor).toFixed(2);var total=sm3*harga;document.getElementById("liveConvert").style.display="block";document.getElementById("convertText").innerText=vol+" M³ = "+sm3+" SM³";document.getElementById("hargaText").innerText="Rp "+harga.toLocaleString()+" × "+sm3+" SM³ = Rp "+total.toLocaleString();document.getElementById("factorText").innerText="Correction "+factor+" | Tekanan "+document.getElementById("pTek").value+" Bar";}
 document.getElementById("tgl").value=getRealtimeDate();
 var lastNama=localStorage.getItem("cngLastNama")||"";if(lastNama)document.getElementById("nama").value=lastNama;
@@ -191,7 +199,6 @@ function loadCloudFirebase(){
   });
 }
 async function saveCloud(){ try{ await set(dbRef, data); }catch(e){} }
-// ===== FIX BARU: DASHBOARD CUMA BULAN BERJALAN, NOMOR RESET 01, DESEMBER AMAN GA KEHAPUS =====
 var sudahArsipOtomatis = false;
 function getMeterAkhirTerakhir(){
   var semua = [...dataHistory, ...data].filter(Boolean).sort((a,b)=> a.tgl.localeCompare(b.tgl));
@@ -212,7 +219,6 @@ async function autoArsipBulanLama(){
   dataHistory = hist;
   try{ localStorage.setItem('cngHistoryBulanan', JSON.stringify(hist)); }catch(e){}
   try{ await set(historyRef, hist); }catch(e){}
-  // Dashboard tinggal sisain bulan ini doang. Data Desember GA DIHAPUS, cuma November yang pindah.
   data = data.filter(d => d && d.tgl && d.tgl.slice(0,7) === bulanIni);
   try{ await set(dbRef, data); }catch(e){}
   console.log("Auto arsip:", dataLama.length, "data lama pindah. Dashboard tinggal", data.length, "data bulan ini.");
@@ -223,13 +229,11 @@ function autoIsiMeterAwal(){
   var last = getMeterAkhirTerakhir();
   if(last) document.getElementById("awal").value = last;
 }
-// ===== GRAFIK 1 - SUDAH MIRING 45° PILIHAN 3 =====
 function drawLine(){var c=document.getElementById("chart");var ctx=c.getContext("2d");var dpr=window.devicePixelRatio||2;var W=c.width=c.offsetWidth*dpr;var H=c.height=300*dpr;ctx.clearRect(0,0,W,H);var month=getRealtimeMonth();var map={};var maxDay=0;for(var i=0;i<data.length;i++){if(data[i].tgl.slice(0,7)===month){map[data[i].tgl]=(map[data[i].tgl]||0)+(data[i].sm3||0);var day=parseInt(data[i].tgl.slice(8,10));if(day>maxDay)maxDay=day;}}if(maxDay==0)maxDay=new Date().getDate();var labels=[],vals=[];for(var d=1;d<=maxDay;d++){var ds=month+"-"+String(d).padStart(2,'0');labels.push(ds);vals.push(map[ds]||0);}if(labels.length==0){ctx.fillStyle="#475569";ctx.font=(24*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText("Belum ada data",W/2,H/2);return;}var max=Math.max.apply(null,vals)*1.4;if(max<100)max=100;var txt="#111827";var leftPad=90*dpr,rightPad=30*dpr,topPad=70*dpr,bottomPad=55*dpr;var chartW=W-leftPad-rightPad,chartH=H-topPad-bottomPad;ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.fillStyle=txt;ctx.font=(18*dpr)+"px sans-serif";ctx.textAlign="right";for(var i=0;i<=4;i++){var y=topPad+i*chartH/4;ctx.beginPath();ctx.moveTo(leftPad,y);ctx.lineTo(W-rightPad,y);ctx.stroke();ctx.fillText(Math.round(max-i*max/4)+" SM³",leftPad-12*dpr,y+6*dpr);}ctx.strokeStyle="#22c55e";ctx.lineWidth=4*dpr;ctx.beginPath();ctx.lineJoin="round";ctx.lineCap="round";for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.lineTo(leftPad+chartW,topPad+chartH);ctx.lineTo(leftPad,topPad+chartH);ctx.closePath();ctx.fillStyle="rgba(34,197,94,0.18)";ctx.fill();for(var i=0;i<labels.length;i++){var x=leftPad+(labels.length==1?chartW/2:i*chartW/(labels.length-1));var y=topPad+chartH-(vals[i]/max)*chartH;if(vals[i]>0){ctx.save();ctx.translate(x,y-12*dpr);ctx.rotate(-Math.PI/4);ctx.fillStyle=txt;ctx.font="bold "+(15*dpr)+"px sans-serif";ctx.textAlign="left";ctx.fillText(vals[i].toFixed(0)+" SM³",0,0);ctx.restore();}ctx.fillStyle=txt;ctx.font=(14*dpr)+"px sans-serif";ctx.textAlign="center";ctx.fillText(labels[i].slice(8,10),x,topPad+chartH+24*dpr);}}
 function render(){
   var totalM=0,totalSM=0,totalCost=0,todaySM=0,todayM=0;
   var realToday=getRealtimeDate();var realMonth=getRealtimeMonth();
   var html="<tr><th>NO</th><th>TANGGAL</th><th>METER AWAL</th><th>METER AKHIR</th><th>VOLUME</th><th>CORRECTION</th><th>TOTAL SM³</th><th>HARGA</th><th>TOTAL HARGA</th><th>KETERANGAN</th><th>FOTO</th><th>AKSI</th></tr>";
-  // FIX: Dashboard cuma bulan ini, nomor auto 01 lagi. Data Desember aman, ga kehapus.
   var dataBulanIni = [];
   for(var k=0;k<data.length;k++){ if(data[k] && data[k].tgl && data[k].tgl.slice(0,7)===realMonth){ dataBulanIni.push(data[k]); } }
   dataBulanIni.sort((a,b)=>a.tgl.localeCompare(b.tgl));
@@ -238,7 +242,8 @@ function render(){
     var idxAsli = data.indexOf(d);
     var f=d.foto?"<img src='"+d.foto+"' class='thumb'>":"-";
     var harga=d.harga||12000; var totRp=d.totalRp||d.sm3*harga;
-    html+="<tr><td>"+(i+1)+"</td><td>"+d.tgl+"</td><td>"+d.awal+"</td><td>"+d.akhir+"</td><td>"+d.pakai.toFixed(2)+"</td><td>"+(d.factor||1.8853).toFixed(4)+"</td><td style='color:#22c55e'><b>"+d.sm3.toFixed(2)+" SM³</b></td><td>Rp "+harga.toLocaleString()+"</td><td style='color:#fbbf24'><b>Rp "+Math.round(totRp).toLocaleString()+"</b></td><td>"+(d.nama||"-")+"</td><td>"+f+"</td><td><button class='btn-edit' onclick='editData("+idxAsli+")'>✏️ Edit</button><button class='btn-hapus' onclick='hapusPerData("+idxAsli+")'>🗑️</button></td></tr>";
+    var clsWeekend = isWeekendTanggal(d.tgl) ? " class='weekend'" : "";
+    html+="<tr"+clsWeekend+"><td>"+(i+1)+"</td><td>"+d.tgl+"</td><td>"+d.awal+"</td><td>"+d.akhir+"</td><td>"+d.pakai.toFixed(2)+"</td><td>"+(d.factor||1.8853).toFixed(4)+"</td><td style='color:#22c55e'><b>"+d.sm3.toFixed(2)+" SM³</b></td><td>Rp "+harga.toLocaleString()+"</td><td style='color:#fbbf24'><b>Rp "+Math.round(totRp).toLocaleString()+"</b></td><td>"+(d.nama||"-")+"</td><td>"+f+"</td><td><button class='btn-edit' onclick='editData("+idxAsli+")'>✏️ Edit</button><button class='btn-hapus' onclick='hapusPerData("+idxAsli+")'>🗑️</button></td></tr>";
     if(d.tgl.slice(0,7)===realMonth){totalM+=d.pakai;totalSM+=d.sm3;totalCost+=totRp;}
     if(d.tgl===realToday){todayM+=d.pakai;todaySM+=d.sm3;}
   }
@@ -344,7 +349,7 @@ window.renderBulanan = function(){
   let tSM=dataFilter.reduce((s,d)=>s+d.sm3,0); let tRp=dataFilter.reduce((s,d)=>s+d.totalRp,0);
   document.getElementById('ringBulanan').innerHTML=`Filter: <b style="color:white">${bulanFinal}</b> ${hist.some(h=>bulanFinal!=='all' && h.tgl.startsWith(bulanFinal))?'(ARSIP AMAN - Tidak akan terhapus)':''} | Total: <b style="color:#22c55e">${tSM.toFixed(2)} SM³</b> | Rp ${Math.round(tRp).toLocaleString()} | ${dataFilter.length} data`;
   let htmlD=`<tr><th>TGL</th><th>AWAL-AKHIR</th><th>M³</th><th>SM³</th><th>BIAYA</th><th>PETUGAS</th></tr>`;
-  dataFilter.sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach(d=>{ htmlD+=`<tr><td>${d.tgl}</td><td>${d.awal} → ${d.akhir}</td><td>${d.pakai.toFixed(2)}</td><td style="color:#22c55e">${d.sm3.toFixed(2)}</td><td>Rp ${Math.round(d.totalRp).toLocaleString()}</td><td>${d.nama}</td></tr>`; });
+  dataFilter.sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach(d=>{ var clsW = isWeekendTanggal(d.tgl) ? " class='weekend'" : ""; htmlD+=`<tr${clsW}><td>${d.tgl}</td><td>${d.awal} → ${d.akhir}</td><td>${d.pakai.toFixed(2)}</td><td style="color:#22c55e">${d.sm3.toFixed(2)}</td><td>Rp ${Math.round(d.totalRp).toLocaleString()}</td><td>${d.nama}</td></tr>`; });
   document.getElementById('tabelBulanan').innerHTML=htmlD;
   renderChartBulanan(dataFilter, bulanFinal);
 }
